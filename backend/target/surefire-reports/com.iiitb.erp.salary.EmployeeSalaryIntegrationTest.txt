@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.iiitb.erp.salary.EmployeeSalaryIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.017 s -- in com.iiitb.erp.salary.EmployeeSalaryIntegrationTest

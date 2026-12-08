@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Database Design — Academic ERP Use Case 4.4 (MT2026008)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 14mm 15mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .header-card {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .header-card h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .header-card p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 11px;
+    }
+    .meta-pill {
+      background: #1e3a8a;
+      color: #dbeafe;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    h2 {
+      font-size: 14px;
+      color: #1e3a8a;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 16px 0 8px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12px;
+      color: #0f172a;
+      margin: 10px 0 5px;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 7px; }
+    .note-box {
+      background: #eff6ff;
+      border-left: 3px solid #2563eb;
+      padding: 8px 11px;
+      border-radius: 4px;
+      margin: 8px 0 12px;
+      font-size: 10.5px;
+      page-break-inside: avoid;
+    }
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #ffffff;
+      margin: 8px 0 12px;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      font-size: 10px;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #1e293b;
+      color: #f8fafc;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+      border: 1px solid #334155;
+    }
+    td {
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    code {
+      font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      font-size: 9.5px;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 5px 0 12px;
+      page-break-inside: avoid;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <div class="header-top">
+      <div>
+        <h1>Enterprise Software Development — Deliverable #2: Database Design</h1>
+        <p>Academic ERP System · Section 4 (Human Resources) · Use Case 4.4: Employee Disburse Salary</p>
+      </div>
+      <div class="meta-pill">Roll No: MT2026008</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: CONCEPTUAL DESIGN -->
+  <h2>1. Conceptual Design — UML Class Diagram (Deliverable 2a)</h2>
+  <p>
+    Per the Academic ERP domain model and Use Case 4.4 requirements (<em>"Allow an employee of accounts department to login and modify salary details, also allow them to disburse the salary of a single employee or a selection of employees except the logged in employee"</em>), only the domain classes required for salary management, disbursement, department authorization, and RBAC are included below. Unrelated modules (Students, Courses, Hostel, Placement, Alumni, Bills) are intentionally excluded.
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#334155" />
+        </marker>
+      </defs>
+
+      <!-- Department Class -->
+      <rect x="18" y="45" width="195" height="130" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+      <rect x="18" y="45" width="195" height="28" rx="6" fill="#1e3a8a"/>
+      <rect x="18" y="65" width="195" height="8" fill="#1e3a8a"/>
+      <text x="115" y="64" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">Department</text>
+      <line x1="18" y1="73" x2="213" y2="73" stroke="#1e3a8a" stroke-width="1.2"/>
+      <text x="28" y="91" fill="#0f172a" font-size="10.5">- departmentId : Long</text>
+      <text x="28" y="107" fill="#0f172a" font-size="10.5">- name : String</text>
+      <text x="28" y="123" fill="#0f172a" font-size="10.5">- capacity : Integer</text>
+      <line x1="18" y1="133" x2="213" y2="133" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="28" y="150" fill="#334155" font-size="10">+ getDepartmentId() : Long</text>
+      <text x="28" y="165" fill="#334155" font-size="10">+ getName() : String</text>
+
+      <!-- Employee Class -->
+      <rect x="275" y="18" width="230" height="224" rx="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+      <rect x="275" y="18" width="230" height="28" rx="6" fill="#1e3a8a"/>
+      <rect x="275" y="38" width="230" height="8" fill="#1e3a8a"/>
+      <text x="390" y="37" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">Employee</text>
+      <line x1="275" y1="46" x2="505" y2="46" stroke="#1e3a8a" stroke-width="1.2"/>
+      <text x="285" y="63" fill="#0f172a" font-size="10.5">- employeeId : Long</text>
+      <text x="285" y="79" fill="#0f172a" font-size="10.5">- firstName : String</text>
+      <text x="285" y="95" fill="#0f172a" font-size="10.5">- lastName : String</text>
+      <text x="285" y="111" fill="#0f172a" font-size="10.5">- email : String {unique}</text>
+      <text x="285" y="127" fill="#0f172a" font-size="10.5">- title : String</text>
+      <text x="285" y="143" fill="#0f172a" font-size="10.5">- photographPath : String</text>
+      <text x="285" y="159" fill="#0f172a" font-size="10.5">- baseSalary : BigDecimal</text>
+      <text x="285" y="175" fill="#0f172a" font-size="10.5">- role : Role</text>
+      <line x1="275" y1="185" x2="505" y2="185" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="285" y="201" fill="#334155" font-size="10">+ isAccountsDepartment() : boolean</text>
+      <text x="285" y="216" fill="#334155" font-size="10">+ updateSalaryDetails(amt, title)</text>
+      <text x="285" y="231" fill="#334155" font-size="10">+ canReceiveFrom(actor) : boolean</text>
+
+      <!-- EmployeeSalary Class -->
+      <rect x="565" y="45" width="180" height="146" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+      <rect x="565" y="45" width="180" height="28" rx="6" fill="#0f766e"/>
+      <rect x="565" y="65" width="180" height="8" fill="#0f766e"/>
+      <text x="655" y="64" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">EmployeeSalary</text>
+      <line x1="565" y1="73" x2="745" y2="73" stroke="#0f766e" stroke-width="1.2"/>
+      <text x="575" y="91" fill="#0f172a" font-size="10.5">- id : Long</text>
+      <text x="575" y="107" fill="#0f172a" font-size="10.5">- paymentDate : LocalDate</text>
+      <text x="575" y="123" fill="#0f172a" font-size="10.5">- amount : BigDecimal</text>
+      <text x="575" y="139" fill="#0f172a" font-size="10.5">- description : String</text>
+      <line x1="565" y1="149" x2="745" y2="149" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="575" y="166" fill="#334155" font-size="10">+ modifyRecord(amt, dt, desc)</text>
+      <text x="575" y="181" fill="#334155" font-size="10">+ getEmployee() : Employee</text>
+
+      <!-- Role Enum -->
+      <rect x="305" y="264" width="170" height="58" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <text x="390" y="280" fill="#475569" font-size="9.5" font-style="italic" text-anchor="middle">&lt;&lt;enumeration&gt;&gt; Role</text>
+      <line x1="305" y1="286" x2="475" y2="286" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="390" y="302" fill="#0f172a" font-size="10.5" font-weight="600" text-anchor="middle">ADMIN  |  USER</text>
+      <text x="390" y="316" fill="#475569" font-size="9" text-anchor="middle">ADMIN = Accounts Dept, USER = Others</text>
+
+      <!-- Association: Department 1 --- * Employee -->
+      <line x1="213" y1="108" x2="275" y2="108" stroke="#334155" stroke-width="1.5"/>
+      <text x="220" y="101" fill="#0f172a" font-size="10" font-weight="700">1</text>
+      <text x="262" y="101" fill="#0f172a" font-size="10" font-weight="700">*</text>
+      <text x="244" y="122" fill="#475569" font-size="9" text-anchor="middle">employs</text>
+
+      <!-- Association: Employee 1 --- * EmployeeSalary -->
+      <line x1="505" y1="108" x2="565" y2="108" stroke="#334155" stroke-width="1.5"/>
+      <text x="511" y="101" fill="#0f172a" font-size="10" font-weight="700">1</text>
+      <text x="554" y="101" fill="#0f172a" font-size="10" font-weight="700">*</text>
+      <text x="535" y="122" fill="#475569" font-size="9" text-anchor="middle">receives</text>
+
+      <!-- Association: Employee --> Role -->
+      <line x1="390" y1="242" x2="390" y2="262" stroke="#334155" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arrow)"/>
+    </svg>
+  </div>
+
+  <div class="note-box">
+    <strong>Domain Rules Reflected in Conceptual Model:</strong>
+    (1) <code>photographPath</code> stores a file/URL reference string, never a binary BLOB.
+    (2) <code>baseSalary</code> holds the employee's active monthly compensation modified by Accounts personnel; <code>EmployeeSalary</code> acts as the immutable/auditable disbursement ledger.
+    (3) <code>role</code> (<code>ADMIN</code> for Accounts department, <code>USER</code> for non-Accounts) enforces RBAC after Google OAuth authentication.
+    (4) An Accounts <code>Employee</code> cannot disburse salary to themselves (<code>target.employeeId != loggedInActor.employeeId</code>).
+  </div>
+
+  <!-- SECTION 2: LOGICAL DESIGN (OR MAPPING) -->
+  <h2>2. Logical Design — Object-Relational (OR) Mapping (Deliverable 2b)</h2>
+
+  <h3>2.1 Class-to-Table &amp; Relationship Mapping Rules</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Conceptual Element</th>
+        <th>OR Mapping Strategy</th>
+        <th>Relational Artifact &amp; Integrity Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Class <code>Department</code></td>
+        <td>Direct 1:1 Class-to-Table mapping; auto-generated surrogate PK</td>
+        <td>Table <code>departments</code>, PK <code>department_id</code>, <code>UNIQUE(name)</code>, <code>CHECK(capacity &gt; 0)</code></td>
+      </tr>
+      <tr>
+        <td>Class <code>Employee</code></td>
+        <td>Direct 1:1 Class-to-Table mapping; natural email candidate key kept <code>UNIQUE</code></td>
+        <td>Table <code>employees</code>, PK <code>employee_id</code>, <code>UNIQUE(email)</code>, <code>CHECK(base_salary &gt; 0)</code></td>
+      </tr>
+      <tr>
+        <td>Class <code>EmployeeSalary</code></td>
+        <td>Direct 1:1 Class-to-Table mapping representing historical disbursement transactions</td>
+        <td>Table <code>employee_salary</code>, PK <code>id</code>, <code>CHECK(amount &gt; 0)</code></td>
+      </tr>
+      <tr>
+        <td>Association <code>Department (1) — (*) Employee</code></td>
+        <td>Foreign Key placed on the N-side (<code>Employee</code>) referencing <code>departments.department_id</code></td>
+        <td>Column <code>employees.department</code> → <code>fk_employees_department</code> (<code>ON UPDATE CASCADE ON DELETE RESTRICT</code>)</td>
+      </tr>
+      <tr>
+        <td>Association <code>Employee (1) — (*) EmployeeSalary</code></td>
+        <td>Foreign Key placed on the N-side (<code>EmployeeSalary</code>) referencing <code>employees.employee_id</code></td>
+        <td>Column <code>employee_salary.employee_id</code> → <code>fk_employee_salary_employee</code> (<code>ON UPDATE CASCADE ON DELETE RESTRICT</code>)</td>
+      </tr>
+      <tr>
+        <td>Enum <code>Role</code></td>
+        <td>String-encoded enumerated value (<code>@Enumerated(EnumType.STRING)</code>)</td>
+        <td>Column <code>employees.role VARCHAR(20) NOT NULL</code> with <code>CHECK(role IN ('ADMIN','USER'))</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Complete Attribute-to-Column OR Mapping Specification</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>UML Class &amp; Attribute</th>
+        <th>Java Type</th>
+        <th>Table.Column</th>
+        <th>SQL Data Type</th>
+        <th>Constraints &amp; Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Department.departmentId</code></td><td><code>Long</code></td><td><code>departments.department_id</code></td><td><code>BIGINT</code></td><td><code>PK, GENERATED BY DEFAULT AS IDENTITY, NOT NULL</code></td></tr>
+      <tr><td><code>Department.name</code></td><td><code>String</code></td><td><code>departments.name</code></td><td><code>VARCHAR(100)</code></td><td><code>NOT NULL, UNIQUE</code> (e.g., <code>Accounts</code>)</td></tr>
+      <tr><td><code>Department.capacity</code></td><td><code>Integer</code></td><td><code>departments.capacity</code></td><td><code>INT</code></td><td><code>NOT NULL, CHECK (capacity &gt; 0)</code></td></tr>
+
+      <tr><td><code>Employee.employeeId</code></td><td><code>Long</code></td><td><code>employees.employee_id</code></td><td><code>BIGINT</code></td><td><code>PK, GENERATED BY DEFAULT AS IDENTITY, NOT NULL</code></td></tr>
+      <tr><td><code>Employee.firstName</code></td><td><code>String</code></td><td><code>employees.first_name</code></td><td><code>VARCHAR(100)</code></td><td><code>NOT NULL</code></td></tr>
+      <tr><td><code>Employee.lastName</code></td><td><code>String</code></td><td><code>employees.last_name</code></td><td><code>VARCHAR(100)</code></td><td><code>NOT NULL</code></td></tr>
+      <tr><td><code>Employee.email</code></td><td><code>String</code></td><td><code>employees.email</code></td><td><code>VARCHAR(150)</code></td><td><code>NOT NULL, UNIQUE</code> (Google OAuth identity key)</td></tr>
+      <tr><td><code>Employee.title</code></td><td><code>String</code></td><td><code>employees.title</code></td><td><code>VARCHAR(100)</code></td><td><code>NOT NULL</code></td></tr>
+      <tr><td><code>Employee.photographPath</code></td><td><code>String</code></td><td><code>employees.photograph_path</code></td><td><code>VARCHAR(255)</code></td><td><code>NULL</code>; path/URL only (no BLOB)</td></tr>
+      <tr><td><code>Employee.department</code></td><td><code>Department</code></td><td><code>employees.department</code></td><td><code>BIGINT</code></td><td><code>NOT NULL, FK → departments(department_id)</code></td></tr>
+      <tr><td><code>Employee.baseSalary</code></td><td><code>BigDecimal</code></td><td><code>employees.base_salary</code></td><td><code>NUMERIC(12,2)</code></td><td><code>NOT NULL, DEFAULT 0.00, CHECK (&gt; 0)</code></td></tr>
+      <tr><td><code>Employee.role</code></td><td><code>Role</code></td><td><code>employees.role</code></td><td><code>VARCHAR(20)</code></td><td><code>NOT NULL, DEFAULT 'USER', CHECK ('ADMIN','USER')</code></td></tr>
+
+      <tr><td><code>EmployeeSalary.id</code></td><td><code>Long</code></td><td><code>employee_salary.id</code></td><td><code>BIGINT</code></td><td><code>PK, GENERATED BY DEFAULT AS IDENTITY, NOT NULL</code></td></tr>
+      <tr><td><code>EmployeeSalary.employee</code></td><td><code>Employee</code></td><td><code>employee_salary.employee_id</code></td><td><code>BIGINT</code></td><td><code>NOT NULL, FK → employees(employee_id)</code></td></tr>
+      <tr><td><code>EmployeeSalary.paymentDate</code></td><td><code>LocalDate</code></td><td><code>employee_salary.payment_date</code></td><td><code>DATE</code></td><td><code>NOT NULL</code>; indexed with <code>employee_id</code></td></tr>
+      <tr><td><code>EmployeeSalary.amount</code></td><td><code>BigDecimal</code></td><td><code>employee_salary.amount</code></td><td><code>NUMERIC(12,2)</code></td><td><code>NOT NULL, CHECK (amount &gt; 0)</code></td></tr>
+      <tr><td><code>EmployeeSalary.description</code></td><td><code>String</code></td><td><code>employee_salary.description</code></td><td><code>VARCHAR(255)</code></td><td><code>NOT NULL</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note-box">
+    <strong>Normalization (3NF Verification):</strong>
+    Every table satisfies Third Normal Form (3NF). All non-key attributes depend solely on each table's primary key: department metadata (<code>name</code>, <code>capacity</code>) lives only in <code>departments</code>, employee profile/base pay lives in <code>employees</code>, and historical disbursement transactions live in <code>employee_salary</code>. No transitive or partial dependencies exist.
+  </div>
+
+  <!-- SECTION 3: IMPLEMENTATION DESIGN -->
+  <div class="page-break"></div>
+  <h2>3. Implementation Design — SQL Database Scripts (Deliverable 2c)</h2>
+  <p>
+    Following the three-phase database scripting standard covered in class, schema creation (tables and primary keys), constraints/indexes (foreign keys, unique keys, check constraints), and seed records are cleanly separated into <code>create_employee_salary.sql</code>, <code>alter_employee_salary.sql</code>, and <code>insert_employee_salary.sql</code>.
+  </p>
+
+  <h3>3.1 create_employee_salary.sql (PostgreSQL — Tables &amp; Primary Keys)</h3>
+  <pre>-- Run after creating database `academic_erp_salary`:
+-- psql -U postgres -c "CREATE DATABASE academic_erp_salary;"
+-- psql -U postgres -d academic_erp_salary -f database/create_employee_salary.sql
+
+DROP TABLE IF EXISTS employee_salary;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS departments;
+
+CREATE TABLE departments (
+    department_id BIGINT GENERATED BY DEFAULT AS IDENTITY NOT NULL,
+    name          VARCHAR(100) NOT NULL,
+    capacity      INT NOT NULL,
+    CONSTRAINT pk_departments PRIMARY KEY (department_id)
+);
+
+CREATE TABLE employees (
+    employee_id     BIGINT GENERATED BY DEFAULT AS IDENTITY NOT NULL,
+    first_name      VARCHAR(100) NOT NULL,
+    last_name       VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) NOT NULL,
+    title           VARCHAR(100) NOT NULL,
+    photograph_path VARCHAR(255) DEFAULT NULL,
+    department      BIGINT NOT NULL,
+    base_salary     NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    role            VARCHAR(20) NOT NULL DEFAULT 'USER',
+    CONSTRAINT pk_employees PRIMARY KEY (employee_id)
+);
+
+CREATE TABLE employee_salary (
+    id           BIGINT GENERATED BY DEFAULT AS IDENTITY NOT NULL,
+    employee_id  BIGINT NOT NULL,
+    payment_date DATE NOT NULL,
+    amount       NUMERIC(12, 2) NOT NULL,
+    description  VARCHAR(255) NOT NULL,
+    CONSTRAINT pk_employee_salary PRIMARY KEY (id)
+);</pre>
+
+  <h3>3.2 alter_employee_salary.sql (Foreign Keys, Constraints &amp; Indexes)</h3>
+  <pre>ALTER TABLE departments
+    ADD CONSTRAINT uq_departments_name UNIQUE (name);
+
+ALTER TABLE employees
+    ADD CONSTRAINT uq_employees_email UNIQUE (email);
+
+ALTER TABLE employees
+    ADD CONSTRAINT fk_employees_department
+        FOREIGN KEY (department)
+        REFERENCES departments (department_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT;
+
+ALTER TABLE employee_salary
+    ADD CONSTRAINT fk_employee_salary_employee
+        FOREIGN KEY (employee_id)
+        REFERENCES employees (employee_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT;
+
+ALTER TABLE departments
+    ADD CONSTRAINT chk_departments_capacity CHECK (capacity &gt; 0);
+
+ALTER TABLE employees
+    ADD CONSTRAINT chk_employees_base_salary CHECK (base_salary &gt; 0),
+    ADD CONSTRAINT chk_employees_role CHECK (role IN ('ADMIN', 'USER'));
+
+ALTER TABLE employee_salary
+    ADD CONSTRAINT chk_employee_salary_amount CHECK (amount &gt; 0);
+
+CREATE INDEX idx_employees_department
+    ON employees (department);
+
+CREATE INDEX idx_employee_salary_emp_date
+    ON employee_salary (employee_id, payment_date);</pre>
+
+  <h3>3.3 insert_employee_salary.sql (Seed Data — Separate Admin &amp; Normal User Accounts)</h3>
+  <pre>INSERT INTO departments (department_id, name, capacity) VALUES
+    (1, 'Accounts', 15),
+    (2, 'Computer Science', 40),
+    (3, 'Human Resources', 12),
+    (4, 'Admin', 20),
+    (5, 'Outreach', 10);
+
+INSERT INTO employees (employee_id, first_name, last_name, email, title, photograph_path, department, base_salary, role) VALUES
+    (1, 'Anmol', 'Nayyar', 'accounts.admin@iiitb.ac.in', 'Senior Accounts Officer', '/avatars/emp-1.svg', 1, 95000.00, 'ADMIN'),
+    (2, 'Rohan', 'Verma', 'faculty.user@iiitb.ac.in', 'Associate Professor', '/avatars/emp-2.svg', 2, 135000.00, 'USER'),
+    (3, 'Meera', 'Nair', 'meera.nair@iiitb.ac.in', 'Accounts Executive', '/avatars/emp-3.svg', 1, 72000.00, 'ADMIN'),
+    (4, 'Vikram', 'Patel', 'vikram.patel@iiitb.ac.in', 'Assistant Professor', '/avatars/emp-4.svg', 2, 112000.00, 'USER'),
+    (5, 'Kavita', 'Rao', 'kavita.rao@iiitb.ac.in', 'HR Manager', '/avatars/emp-5.svg', 3, 88000.00, 'USER'),
+    (6, 'Arjun', 'Desai', 'arjun.desai@iiitb.ac.in', 'System Administrator', '/avatars/emp-6.svg', 4, 82000.00, 'USER'),
+    (7, 'Priya', 'Menon', 'priya.menon@iiitb.ac.in', 'Placement Coordinator', '/avatars/emp-7.svg', 5, 76000.00, 'USER');
+
+INSERT INTO employee_salary (id, employee_id, payment_date, amount, description) VALUES
+    (1, 1, '2026-10-31', 95000.00, 'Monthly Salary - October 2026'),
+    (2, 2, '2026-10-31', 135000.00, 'Monthly Salary - October 2026'),
+    (3, 3, '2026-10-31', 72000.00, 'Monthly Salary - October 2026'),
+    (4, 4, '2026-10-31', 112000.00, 'Monthly Salary - October 2026'),
+    (5, 5, '2026-10-31', 88000.00, 'Monthly Salary - October 2026'),
+    (6, 2, '2026-11-30', 135000.00, 'Monthly Salary - November 2026'),
+    (7, 3, '2026-11-30', 72000.00, 'Monthly Salary - November 2026'),
+    (8, 4, '2026-11-30', 112000.00, 'Monthly Salary - November 2026'),
+    (9, 6, '2026-11-30', 82000.00, 'Monthly Salary - November 2026');
+
+SELECT setval(pg_get_serial_sequence('departments', 'department_id'), COALESCE((SELECT MAX(department_id) FROM departments), 1), true);
+SELECT setval(pg_get_serial_sequence('employees', 'employee_id'), COALESCE((SELECT MAX(employee_id) FROM employees), 1), true);
+SELECT setval(pg_get_serial_sequence('employee_salary', 'id'), COALESCE((SELECT MAX(id) FROM employee_salary), 1), true);</pre>
+
+</body>
+</html>

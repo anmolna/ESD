@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: academic-erp-employee-salary
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/academic_erp_salary}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:5173}
+  jwt:
+    secret: ${APP_JWT_SECRET:AcademicErpUseCase44SuperSecretSigningKeyChangeInProduction2026!!}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:3600000}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:5173/auth/callback}
+    jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+    token-uri: https://oauth2.googleapis.com/token
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+    admin-email: ${APP_ADMIN_EMAIL:accounts.admin@iiitb.ac.in}
+    user-email: ${APP_USER_EMAIL:faculty.user@iiitb.ac.in}
